@@ -15,7 +15,7 @@ python3 -m http.server 5179
 
 Then open http://localhost:5179 in Chrome.
 
-- **Laptop or projector:** you get a phone frame plus a presenter panel with the demo steps and controls.
+- **Laptop or projector:** you get a guided demo around the phone frame. The left panel has one button per pitch-deck section (Trigger + personalize, Core action, Tracks, Meets, Outcome), each with its two screens; clicking one jumps the phone to that screen. The right panel shows that slide's three points, with the ones for the current screen highlighted, plus a line to say. The guided demo pins the clock to 6:20 PM like the deck.
 - **Phone:** the app goes full screen. Put the folder on any static host (Netlify Drop, Vercel or GitHub Pages) and open the link on your phone.
 - **Internet:** needed for the map tiles and the Inter font. Everything else runs locally.
 - **Saved state:** plans, entries and results are saved in the browser. Press **Shift+R** to reset before presenting.
@@ -26,6 +26,7 @@ Then open http://localhost:5179 in Chrome.
 | `F` | Jump ahead to after the meet (posts the official result) |
 | `O` | Open the organizer view |
 | `Esc` | Back / close |
+| `←` / `→` | Previous / next screen in the guided demo |
 | `Shift+R` | Reset the demo |
 
 ## The 2½-minute demo path
@@ -74,7 +75,7 @@ Then open http://localhost:5179 in Chrome.
 ## Code map (for iterating in Cursor)
 
 ```
-index.html      layout: presenter panel, device frame, map, sheet, tab bar
+index.html      layout: guided demo panels, device frame, map, sheet, tab bar
 css/styles.css  design tokens at the top (type scale, colors), then one section per screen
 js/streets.js   street + trail geometry with heat weights (generated)
 js/routes.js    club runs and popular routes along real paths (generated)
@@ -84,6 +85,7 @@ js/account.js   on-device accounts
 js/record.js    GPS recorder
 tools/build_heat.py  regenerates streets.js + routes.js from an OpenStreetMap export
 tools/photos_*.py    finds and downloads openly licensed photos from Wikimedia Commons
+js/tour.js       guided demo: deck sections, screen drivers, talking points
 js/app.js       app logic in 10 commented sections
 ```
 

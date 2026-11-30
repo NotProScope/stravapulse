@@ -12,23 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=rt5">
+  <link rel="stylesheet" href="css/styles.css?v=tour2">
 </head>
 <body>
   <div class="stage">
-    <aside class="presenter" aria-label="Presenter controls">
-      <div class="presenter-brand"><span class="live-dot"></span> Strava Pulse · demo</div>
-      <h1>Your running community, on one map.</h1>
-      <p class="presenter-sub">Meets, open tracks, club runs and track workouts near you, sorted by the day and by your pace.</p>
-      <ol class="demo-steps">
-        <li>Open <b>Maps</b> and answer the two personalize questions</li>
-        <li><b>Plan my first week</b>, then tap <b>Add all</b></li>
-        <li>Tap the <b>SMC track</b> pin to see the live lanes and the workout board</li>
-        <li>Open <b>Westside Mile Night</b> to see the prediction, events and heat sheet</li>
-        <li>Fast-forward to race day, then open <b>What's next</b></li>
-      </ol>
-      <div class="presenter-actions">
-        <button class="p-btn" data-action="fast-forward"><span>Fast-forward to after the meet</span><kbd>F</kbd></button>
+    <aside class="presenter" aria-label="Guided demo">
+      <div class="presenter-brand"><span class="live-dot"></span> Strava Pulse · guided demo</div>
+      <div class="tour-steps" id="tourSteps"></div>
+      <div class="presenter-actions tour-tools">
         <button class="p-btn" data-action="organizer" data-id="m1"><span>Organizer view</span><kbd>O</kbd></button>
         <button class="p-btn" data-action="reset"><span>Reset demo</span><kbd>⇧R</kbd></button>
       </div>
@@ -78,15 +69,18 @@
       <div class="modal" id="modal" hidden></div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
+
+    <aside class="notes" id="tourNotes" aria-live="polite" aria-label="What this screen shows"></aside>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/streets.js?v=rt5"></script>
-  <script src="js/routes.js?v=rt5"></script>
-  <script src="js/data.js?v=rt5"></script>
-  <script src="js/photos.js?v=rt5"></script>
-  <script src="js/account.js?v=rt5"></script>
-  <script src="js/record.js?v=rt5"></script>
-  <script src="js/app.js?v=rt5"></script>
+  <script src="js/streets.js?v=tour2"></script>
+  <script src="js/routes.js?v=tour2"></script>
+  <script src="js/data.js?v=tour2"></script>
+  <script src="js/photos.js?v=tour2"></script>
+  <script src="js/account.js?v=tour2"></script>
+  <script src="js/record.js?v=tour2"></script>
+  <script src="js/app.js?v=tour2"></script>
+  <script src="js/tour.js?v=tour2"></script>
 </body>
 </html>

@@ -57,8 +57,13 @@ svg { flex: none; }
   border-radius: 54px; background: var(--bg); overflow: hidden; isolation: isolate;
   box-shadow: 0 0 0 11px #1b1b1e, 0 0 0 12px #333, 0 40px 120px rgba(0, 0, 0, .7);
 }
-.presenter { width: 340px; display: none; }
-@media (min-width: 1000px) { .presenter { display: block; } }
+/* Guided demo: step buttons on the left, the slide's talking points on the right */
+.presenter, .notes { display: none; flex: 0 1 330px; min-width: 0; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: none; }
+.presenter::-webkit-scrollbar, .notes::-webkit-scrollbar { display: none; }
+@media (min-width: 1080px) {
+  .stage { gap: clamp(28px, 3.4vw, 64px); }
+  .presenter, .notes { display: block; }
+}
 @media (max-width: 520px) {
   .stage { padding: 0; }
   .device { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
@@ -343,7 +348,7 @@ button.avatar, .avatars button { cursor: pointer; }
 
 /* ===================== Pages (stack) ===================== */
 .stack { position: absolute; inset: 0; z-index: 45; pointer-events: none; }
-.page-wrap { position: absolute; inset: 0; pointer-events: auto; background: var(--bg); animation: slideIn .34s var(--ease); }
+.page-wrap { position: absolute; inset: 0; pointer-events: auto; background: var(--bg); animation: slideIn .34s var(--ease); isolation: isolate; } /* each page is its own layer, so a photo header below can't paint through */
 .page-wrap.out { animation: slideOut .24s ease-in forwards; }
 .page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 130px; scrollbar-width: none; }
 .page::-webkit-scrollbar { display: none; }
@@ -669,3 +674,43 @@ button.fact:hover { background: #18181b; }
 .photo-drop { width: 72px; height: 72px; border-radius: 50%; background: var(--s2); border: 1.5px dashed var(--line-2); display: grid; place-items: center; color: var(--muted); cursor: pointer; overflow: hidden; flex: none; }
 .photo-drop img { width: 100%; height: 100%; object-fit: cover; }
 .form-err { color: #ff6b5b; font-size: 13.5px; font-weight: 600; min-height: 18px; margin-bottom: 8px; }
+
+/* ===================== Guided demo panels ===================== */
+.tour-steps { display: grid; gap: 8px; margin: 18px 0 16px; }
+.t-sec { border-radius: 16px; border: 1px solid var(--line); background: var(--s1); transition: border-color .2s, background .2s; }
+.t-sec.on { border-color: rgba(252, 82, 0, .55); background: linear-gradient(180deg, rgba(252, 82, 0, .10), rgba(252, 82, 0, .03)); }
+.t-main { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border-radius: 16px; }
+.t-main:hover { background: rgba(255, 255, 255, .03); }
+.t-num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--muted); font-weight: 800; font-size: 14px; transition: background .2s, color .2s; }
+.t-sec.on .t-num { background: var(--orange); color: #fff; }
+.t-txt { display: grid; gap: 2px; min-width: 0; }
+.t-txt small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.t-sec.on .t-txt small { color: var(--orange-hi); }
+.t-txt b { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.t-screens { display: none; gap: 6px; padding: 0 12px 12px 56px; }
+.t-sec.on .t-screens { display: grid; }
+.t-scr { text-align: left; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, .04); transition: background .2s, color .2s; }
+.t-scr:hover { color: var(--text); background: rgba(255, 255, 255, .08); }
+.t-scr.on { color: #fff; background: var(--orange); }
+.t-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.t-nav .p-btn[disabled] { opacity: .4; pointer-events: none; }
+.t-clock { margin: 10px 2px 0; font-size: 12px; color: var(--faint); line-height: 1.45; }
+.t-clock a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.tour-tools { grid-template-columns: 1fr 1fr; }
+.tour-tools .p-btn { font-size: 13px; padding: 0 12px; }
+
+.notes { padding: 8px 4px; }
+.n-eyebrow { color: var(--orange); font-size: 14px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+.n-title { font-size: clamp(30px, 2.6vw, 40px); line-height: 1.08; letter-spacing: -.025em; font-weight: 800; margin: 12px 0 26px; text-wrap: balance; }
+.n-lead { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0; }
+.n-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.n-points li { display: flex; gap: 16px; align-items: flex-start; opacity: .38; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.n-points li.on { opacity: 1; transform: translateX(2px); }
+.n-num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--s3); color: var(--muted); font-weight: 800; font-size: 18px; transition: background .3s, color .3s; }
+.n-points li.on .n-num { background: var(--orange); color: #fff; }
+.n-points b { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.n-points p { margin: 4px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+.n-say { margin-top: 28px; padding: 14px 16px; border-radius: 14px; background: var(--s1); border: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: #e4e4e7; }
+.n-say small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.n-pos { margin-top: 12px; font-size: 12px; color: var(--faint); }
+@media (prefers-reduced-motion: reduce) { .n-points li { transition: none; } }
