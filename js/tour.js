@@ -220,13 +220,16 @@ function tourSpot(target) {
 /* ---- going to a screen ---- */
 function tourGo(i, s, start = false) {
   // the deck's screenshots are at 6:20 PM on the demo runner: pin both first (one quick reload)
-  if (!tourPinned() || !ACCT.cur || start) {
+  if (!tourPinned() || !ACCT.cur) {
     ssSet(TOUR_KEY, JSON.stringify({ at: [i, s], start }));
     if (!ACCT.cur) { try { localStorage.setItem('pulse-current', 'demo'); } catch (e) { /* ignore */ } }
     const q = new URLSearchParams(location.search); q.set('time', TOUR_CLOCK);
-    location.href = `${location.pathname}?${q}#home`;
+    // always a real reload: assigning the same URL (e.g. ?time=18:20#home again) would do nothing
+    history.replaceState(null, '', `${location.pathname}?${q}#home`);
+    location.reload();
     return;
   }
+  if (start) { showIntro(false); resetDemo(); $('#toast').classList.remove('show'); ssSet(TOUR_T0, String(Date.now())); }
   tourAt = [i, s];
   const sc = i === 'x' ? TOUR_EXTRAS[s] : TOUR[i].screens[s];
   sc.go();
