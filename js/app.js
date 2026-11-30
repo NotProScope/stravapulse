@@ -1352,7 +1352,7 @@ function fastForward() {
   if (!id) { id = 'm1'; S.regs.m1 = defaultEvents(MEETS[0]); }
   const m = MEETS.find(x => x.id === id), evs = S.regs[id];
   const items = evs.map(ev => {
-    if (ev === 'Mile' || ev === '1600m') return { event: ev, time: '8:04', place: 4, field: 13, heat: 'Heat 3', pr: true };
+    if (ev === 'Mile' || ev === '1600m') return { event: ev, time: '8:04', place: 7, field: 9, heat: 'Heat 3', pr: true }; // the 9-runner heat on the heat sheet
     if (ev === '400m') return { event: ev, time: '1:36.8', place: 6, field: 9, heat: 'Heat 2' };
     if (ev === '800m') return { event: ev, time: '3:31', place: 5, field: 10, heat: 'Heat 2' };
     return { event: ev, time: ev === '1500m' ? '7:32' : '14:58', place: 7, field: 14, heat: 'Heat 2' };
@@ -1369,7 +1369,8 @@ function whatsNextPage(m, items) {
   const main = items[0];
   const next = MEETS.find(x => x.id === 'm5');
   const club = CLUBS[0], cn = nextOcc(club);
-  const raced = [['Riley Brooks', 'RB', 260, '8:01', 'Runs with Westwood Night Owls'], ['Noah Kim', 'NK', 100, '8:09', 'Trains at SMC on Tuesdays'], ['Jess Park', 'JP', 320, '8:15', 'Runs with Venice Track Collective']];
+  // runners from your heat sheet who finished closest to you
+  const raced = [['Vivian Ho', 'VH', 280, '7:58', 'Runs with Westwood Night Owls'], ['Emmy Redden', 'ER', 200, '8:07', 'Trains at SMC on Tuesdays'], ['Justin Liu', 'JL', 150, '8:10', 'Runs with Venice Track Collective']];
   const html = `${navBar('Race result')}
     <div style="padding:0 16px">
       <div class="official"><div class="o-k">${ic('shield', 14, 2.4)} Official result · FAT</div><div class="o-t">${main.time}</div><div class="o-s">${esc(main.event)} · ${main.heat} · ${main.place} of ${main.field}${main.pr ? ' · first race since high school' : ''}</div>
@@ -1379,7 +1380,7 @@ function whatsNextPage(m, items) {
     <div class="section"><h3 class="section-title">You raced with</h3><p class="section-sub">Runners from your heat, close to your time.</p><div class="list">${raced.map(([n, ini, hue, t, s]) => { const on = S.follows[ini]; return `<div class="li">${av({ name: n, initials: ini, hue }, 'sm', false)}<div class="li-main"><div class="li-t">${n}</div><div class="li-s">Mile ${t} · ${s}</div></div><button class="btn xs ${on ? 'done' : ''}" data-action="follow" data-id="${ini}">${on ? 'Following' : 'Follow'}</button></div>`; }).join('')}</div></div>
     <div class="section"><h3 class="section-title">What’s next</h3><div class="list">
       ${next ? `<button class="li" data-action="detail" data-id="${next.id}"><div class="date-tile on"><span><small>${DAY[next.when.getDay()]}</small><b>${next.when.getDate()}</b></span></div><div class="li-main"><div class="li-t">${esc(next.series)}</div><div class="li-s">Seeded in Heat 3 from today’s ${main.time}</div></div>${ic('chev', 18)}</button>` : ''}
-      ${cn ? `<button class="li" data-action="detail" data-id="${club.id}"><div class="date-tile"><span><small>${DAY[cn.getDay()]}</small><b>${cn.getDate()}</b></span></div><div class="li-main"><div class="li-t">${esc(club.name)}</div><div class="li-s">Riley runs the 10:30 group · ${fmtShort(cn)}</div></div>${ic('chev', 18)}</button>` : ''}
+      ${cn ? `<button class="li" data-action="detail" data-id="${club.id}"><div class="date-tile"><span><small>${DAY[cn.getDay()]}</small><b>${cn.getDate()}</b></span></div><div class="li-main"><div class="li-t">${esc(club.name)}</div><div class="li-s">Vivian runs the 10:30 group · ${fmtShort(cn)}</div></div>${ic('chev', 18)}</button>` : ''}
       <div class="li"><span class="tile">${ic('trophy', 20, 2)}</span><div class="li-main"><div class="li-t">Winter Twilight Series</div><div class="li-s">1 of 3 meets · finish the series for the badge</div></div></div>
     </div></div>`;
   pushPage(html, next ? `<button class="btn block" data-action="detail" data-id="${next.id}">Pre-register for Meet 3</button>` : '');
