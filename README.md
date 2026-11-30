@@ -15,7 +15,7 @@ python3 -m http.server 5179
 
 Then open http://localhost:5179 in Chrome.
 
-- **Laptop or projector:** you get a guided demo around the phone frame. The left panel has one button per pitch-deck section (Trigger + personalize, Core action, Tracks, Meets, Outcome), each with its two screens; clicking one jumps the phone to that screen. The right panel shows that slide's three points, with the ones for the current screen highlighted, plus a line to say. The guided demo pins the clock to 6:20 PM like the deck.
+- **Laptop or projector:** it opens on a title slide (team, one-liner). Press **→** or a clicker to start a timed ~5-minute guided demo: one press per screen through personalize, the first week, the map (heatmap, pace lens, run trails), tracks, meets, the race result and the organizer view. Each press resets what's needed, jumps the phone to the right screen and outlines the part to look at. The left panel shows the sections, a timer that says if you're on pace, and **Extras for Q&A** (Record, zoom to me, Groups, accounts). The right panel shows the points to make and a line to say. Starting the demo resets it and sets the clock to 6:20 PM, like the deck.
 - **Phone:** the app goes full screen. Put the folder on any static host (Netlify Drop, Vercel or GitHub Pages) and open the link on your phone.
 - **Internet:** needed for the map tiles and the Inter font. Everything else runs locally.
 - **Saved state:** plans, entries and results are saved in the browser. Press **Shift+R** to reset before presenting.
@@ -26,7 +26,8 @@ Then open http://localhost:5179 in Chrome.
 | `F` | Jump ahead to after the meet (posts the official result) |
 | `O` | Open the organizer view |
 | `Esc` | Back / close |
-| `←` / `→` | Previous / next screen in the guided demo |
+| `→` / `Page Down` | Next screen in the guided demo (works with a presentation clicker) |
+| `←` / `Page Up` | Previous screen (from the first screen, back to the title slide) |
 | `Shift+R` | Reset the demo |
 
 ## The 2½-minute demo path

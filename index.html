@@ -12,15 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=tour2">
+  <link rel="stylesheet" href="css/styles.css?v=tour7">
 </head>
 <body>
   <div class="stage">
     <aside class="presenter" aria-label="Guided demo">
-      <div class="presenter-brand"><span class="live-dot"></span> Strava Pulse · guided demo</div>
+      <div class="presenter-brand"><span class="live-dot"></span> Strava Pulse · guided demo<button class="t-title-btn" data-action="intro-show">Title slide</button></div>
       <div class="tour-steps" id="tourSteps"></div>
       <div class="presenter-actions tour-tools">
-        <button class="p-btn" data-action="organizer" data-id="m1"><span>Organizer view</span><kbd>O</kbd></button>
         <button class="p-btn" data-action="reset"><span>Reset demo</span><kbd>⇧R</kbd></button>
       </div>
       <p class="presenter-foot">Student concept for the Product Space case competition. Not affiliated with or endorsed by Strava. Venue names are real; schedules, crowds, clubs, meets and people are sample data.</p>
@@ -73,14 +72,31 @@
     <aside class="notes" id="tourNotes" aria-live="polite" aria-label="What this screen shows"></aside>
   </div>
 
+  <!-- Title slide (laptop / projector only); the first → or clicker press starts the demo -->
+  <section class="intro" id="intro" hidden aria-label="Title slide">
+    <canvas id="introHeat" width="1200" height="675" aria-hidden="true"></canvas>
+    <div class="intro-body">
+      <div class="intro-eyebrow"><span class="live-dot"></span> Group 3 · Product Space Fellows Case Comp</div>
+      <h1 class="intro-title">Strava Pulse</h1>
+      <p class="intro-lead">A map of meets, open tracks and club runs near you</p>
+      <p class="intro-sub">Strava shows where people run, but not who to run with or where to race.</p>
+      <ul class="intro-team"><li>Vivian Ho</li><li>Ian Son</li><li>Emmy Redden</li><li>Justin Liu</li></ul>
+      <div class="intro-actions">
+        <button class="btn intro-go" data-action="intro-start">Start the live demo <kbd>→</kbd></button>
+        <button class="btn ghost" data-action="intro-close">Explore the app <kbd>Esc</kbd></button>
+      </div>
+      <p class="intro-foot">Week 10 Pitch · Student concept for the Product Space case competition. Not affiliated with or endorsed by Strava. Demo uses sample data.</p>
+    </div>
+  </section>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/streets.js?v=tour2"></script>
-  <script src="js/routes.js?v=tour2"></script>
-  <script src="js/data.js?v=tour2"></script>
-  <script src="js/photos.js?v=tour2"></script>
-  <script src="js/account.js?v=tour2"></script>
-  <script src="js/record.js?v=tour2"></script>
-  <script src="js/app.js?v=tour2"></script>
-  <script src="js/tour.js?v=tour2"></script>
+  <script src="js/streets.js?v=tour7"></script>
+  <script src="js/routes.js?v=tour7"></script>
+  <script src="js/data.js?v=tour7"></script>
+  <script src="js/photos.js?v=tour7"></script>
+  <script src="js/account.js?v=tour7"></script>
+  <script src="js/record.js?v=tour7"></script>
+  <script src="js/app.js?v=tour7"></script>
+  <script src="js/tour.js?v=tour7"></script>
 </body>
 </html>
