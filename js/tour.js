@@ -231,8 +231,12 @@ function tourGo(i, s, start = false) {
   }
   if (start) { showIntro(false); showOutro(false); ssSet(TOUR_END, null); resetDemo(); $('#toast').classList.remove('show'); ssSet(TOUR_T0, String(Date.now())); }
   tourAt = [i, s];
+  tourBusyUntil = Date.now() + 1200; // let the screen settle before the panel follows the app again
+  tourGoAt = Date.now();             // the tour chose this screen: don't second-guess it until you act yourself
   const sc = i === 'x' ? TOUR_EXTRAS[s] : TOUR[i].screens[s];
   sc.go();
+  // only the "Added to my week" screen should read as section 2; other steps add a week behind the scenes
+  if (!(i === 1 && s === 1)) setTimeout(() => { U.justAddedWeek = false; }, 900);
   tourSpot(sc.spot);
   renderTour();
 }
@@ -378,5 +382,87 @@ function initTour() {
   if (resume && Array.isArray(resume.at)) setTimeout(() => tourGo(resume.at[0], resume.at[1]), resume.start ? 700 : 450);
 }
 
+/* ---- follow the app: when you tap around the phone yourself, the panels show the matching section ---- */
+let tourBusyUntil = 0, tourGoAt = 0, tourActAt = 0;
+function tourWatchInput() {
+  // you acted on the phone yourself: a tap, a scroll, or an app shortcut (F, O, Esc, 1–7)
+  const act = () => { tourActAt = Date.now(); };
+  ['pointerdown', 'wheel', 'touchstart'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#device')) act(); }, { capture: true, passive: true }));
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].includes(e.key) || introOn() || outroOn()) return; // tour keys
+    act();
+  }, true);
+}
+function tourTagPages() {
+  // label each page as it opens so we know which section it belongs to
+  const tag = (name, kind) => {
+    const orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function (...args) {
+      const r = orig.apply(this, args);
+      const top = U.stack[U.stack.length - 1];
+      if (top && !top.dataset.kind) top.dataset.kind = kind;
+      return r;
+    };
+  };
+  [['trackPage', 'track'], ['meetPage', 'meet'], ['ticketPage', 'ticket'], ['whatsNextPage', 'result'],
+   ['organizerPage', 'org'], ['clubPage', 'club'], ['partnerPage', 'partner'], ['activityPage', 'activity']].forEach(([n, k]) => tag(n, k));
+  const add = window.addWeek;
+  window.addWeek = function (...args) { const r = add.apply(this, args); U.justAddedWeek = true; return r; };
+  // tapping your blue dot zooms in (or back out if you're already close): remember which
+  const fm = window.focusMe;
+  window.focusMe = function (...args) { const zoomingIn = !map || map.getZoom() < 14.5; const r = fm.apply(this, args); U.nearMe = zoomingIn; return r; };
+  // any later tap (or scroll on the map) means you've moved on from "Added to my week" / "Zoom to me"
+  document.addEventListener('click', e => { if (e.target.closest('#device')) { U.justAddedWeek = false; U.nearMe = false; } }, true);
+  document.addEventListener('wheel', e => { if (e.target.closest('#map')) U.nearMe = false; }, { capture: true, passive: true });
+}
+function tourDetect() {
+  if (introOn() || outroOn()) return null;
+  const modal = $('#modal');
+  if (!modal.hidden) {
+    const h = (($('h3', modal) || {}).textContent || '').trim();
+    if (/starting from|want this week/i.test(h)) return [0, 1];
+    if (/first week/i.test(h)) return [1, 0];
+    if (/^your pace/i.test(h)) return [2, 1];
+    if (/pre-register/i.test(h)) return [4, 0];
+    return null; // other popups (inbox, accounts…) don't move the panel
+  }
+  const top = U.stack[U.stack.length - 1];
+  if (top) {
+    const page = $('.page', top), kind = top.dataset.kind;
+    const inView = title => {
+      const h = [...page.querySelectorAll('.section-title')].find(e => e.textContent.trim().startsWith(title));
+      return !!h && h.getBoundingClientRect().top < page.getBoundingClientRect().top + page.clientHeight * 0.6;
+    };
+    if (kind === 'track') return inView('Workout board') || inView('How busy') ? [3, 1] : [3, 0];
+    if (kind === 'meet') return [4, 0];
+    if (kind === 'ticket') return [4, 1];
+    if (kind === 'result') return inView('What’s next') ? [5, 1] : [5, 0];
+    if (kind === 'org') return [6, 0];
+    return null; // club, partner and activity pages aren't demo sections
+  }
+  if (U.tab === 'home') return [0, 0];
+  if (U.tab === 'workout') return ['x', 0];
+  if (U.tab === 'groups') return ['x', 2];
+  if (U.tab === 'you') return ['x', 3];
+  if (U.tab === 'maps') {
+    const it = U.sel && byId(U.sel);
+    if (it) return it.type === 'route' ? [2, 2] : (it.type === 'track' || it.type === 'session') ? [3, 0] : it.type === 'meet' ? [4, 0] : [2, 0];
+    if (U.justAddedWeek) return [1, 1];
+    if (U.nearMe) return ['x', 1];
+    return [2, 0];
+  }
+  return null;
+}
+function tourSync() {
+  if (document.hidden || Date.now() < tourBusyUntil || tourActAt <= tourGoAt) return;
+  const d = tourDetect();
+  if (!d || (tourAt && tourAt[0] === d[0] && tourAt[1] === d[1])) return;
+  tourAt = d;
+  tourSpot(null); // the outline belonged to the screen you left
+  renderTour();
+}
+
 Object.assign(ACTIONS, TOUR_ACTIONS);
+if (typeof SHOT === 'undefined' || !SHOT) { tourTagPages(); tourWatchInput(); setInterval(tourSync, 350); }
 initTour();
