@@ -44,6 +44,18 @@
   .foot { position: absolute; left: 140px; right: 140px; bottom: 48px; display: flex; justify-content: space-between; font-size: 17px; color: #6f6f78; font-weight: 500; }
   .foot b { color: #c9c9cf; font-weight: 700; }
 
+  /* title-slide loop: fixed title + team on the left, the phone keeps moving */
+  body.title-mode .copy { top: 290px; width: 1010px; }
+  body.title-mode h1 { font-size: 138px; letter-spacing: -.05em; margin: 22px 0 22px; white-space: nowrap; }
+  body.title-mode .sub { font-size: 38px; color: #e7e7ea; font-weight: 700; line-height: 1.2; max-width: 760px; letter-spacing: -.01em; }
+  body.title-mode .sub2 { display: block; font-size: 26px; line-height: 1.45; color: #a8a8b0; margin: 18px 0 0; max-width: 700px; font-weight: 500; }
+  .team { display: none; list-style: none; padding: 0; margin: 48px 0 0; gap: 10px 30px; font-size: 24px; font-weight: 600; color: #e4e4e7; flex-wrap: wrap; }
+  body.title-mode .team { display: flex; }
+  .team li { position: relative; }
+  .team li + li::before { content: ''; position: absolute; left: -17px; top: 50%; width: 5px; height: 5px; margin-top: -2px; border-radius: 50%; background: #fc5200; }
+  .sub2 { display: none; }
+  body.title-mode .chapters { display: none; }
+
   /* end card */
   .end { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; background: rgba(9,9,10,.92); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
   .end.on { opacity: 1; }
@@ -59,6 +71,8 @@
     <div class="eyebrow"><i></i><span id="eyebrow"></span></div>
     <h1 id="title"></h1>
     <p class="sub" id="sub"></p>
+    <p class="sub2">Strava shows where people run, but not who to run with or where to race.</p>
+    <ul class="team"><li>Vivian Ho</li><li>Ian Son</li><li>Emmy Redden</li><li>Justin Liu</li></ul>
   </div>
 </div>
 <div class="chapters" id="chapters"></div>
@@ -94,6 +108,15 @@ const SEG = {
   result: [['cap','result','Result'], ['go','5.0'], ['wait',1800], ['scroll','page',520,2400], ['wait',1200]],
   org:    [['cap','org','Organizers'], ['go','6.0'], ['wait',1600], ['scroll','page',460,2200], ['wait',1200]],
   record: [['cap','record','Record'], ['go','x.0'], ['wait',5200]],
+  // calmer pacing for the title-slide loop; it ends back on the home screen it starts on
+  t_home:  [['cap','home','Home'], ['go','0.0'], ['wait',2200], ['scroll','home',520,3200], ['wait',800], ['scroll','home',-520,2200], ['wait',800], ['tap','.pc-actions .btn']],
+  t_week:  [['cap','week','Week'], ['go','1.0'], ['wait',3200], ['tap','[data-action="week-add"]'], ['go','1.1'], ['wait',3200]],
+  t_route: [['cap','route','Route'], ['go','2.2'], ['wait',4800]],
+  t_track: [['cap','track','Track'], ['go','3.0'], ['wait',2200], ['scroll','page',980,5200], ['wait',1200]],
+  t_meet:  [['cap','meet','Meet'], ['go','4.0'], ['wait',2200], ['scroll','page',420,2400], ['wait',800], ['tap','[data-action="ticket"]'], ['js', W => W.eval("ticketPage(byId('m1'), false)")], ['wait',3400]],
+  t_res:   [['cap','result','Result'], ['go','5.0'], ['wait',2400], ['scroll','page',520,2800], ['wait',1600]],
+  // reset first so the last frame matches the first one and the video loops without a jump
+  t_back:  [['cap','home','Home'], ['js', W => W.eval("resetDemo(); $('#toast').classList.remove('show')")], ['go','0.0'], ['wait',1800]],
 };
 const VIDEOS = {
   'full-tour':      { segs: ['home','start','week','map','route','track','meet','result','org'], end: true },
@@ -102,6 +125,7 @@ const VIDEOS = {
   'tracks-and-meets': { segs: ['track','meet'], end: true },
   'race-day':       { segs: ['meet','result','org'], end: true },
   'record':         { segs: ['record'], end: true },
+  'title-loop':     { segs: ['t_home','t_week','t_route','t_track','t_meet','t_res','t_back'], end: false, title: true },
 };
 
 /* ---------- player ---------- */
@@ -112,7 +136,10 @@ const W = () => frame.contentWindow;
 const D = () => frame.contentDocument;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+const TITLE = ['Group 3 · Product Space Fellows Case Comp', 'Strava Pulse', 'A map of meets, open tracks and club runs near you'];
+let titleMode = false;
 function setCap(key) {
+  if (titleMode) return Promise.resolve();
   const [e, t, s] = CAP[key];
   const box = $('#capBox');
   box.classList.add('out');
@@ -165,10 +192,12 @@ async function play(name) {
 
 // load the app in screenshot mode on the first screen of this video, then wait for "go"
 const NAME = new URLSearchParams(location.search).get('v') || 'full-tour';
+titleMode = !!VIDEOS[NAME].title;
+if (titleMode) document.body.classList.add('title-mode');
 const first = SEG[VIDEOS[NAME].segs[0]].find(o => o[0] === 'go')[1];
 frame.src = `/index.html?time=18:20&shot=${first}&k=${Date.now()}#home`;
 setChapter(VIDEOS[NAME].segs.map(s => SEG[s][0][2]), 0);
-{ const c = CAP[SEG[VIDEOS[NAME].segs[0]][0][1]]; $('#eyebrow').textContent = c[0]; $('#title').textContent = c[1]; $('#sub').textContent = c[2]; }
+{ const c = titleMode ? TITLE : CAP[SEG[VIDEOS[NAME].segs[0]][0][1]]; $('#eyebrow').textContent = c[0]; $('#title').textContent = c[1]; $('#sub').textContent = c[2]; }
 window.__ready = () => !!(D() && D().documentElement.dataset.shotReady === '1');
 window.__play = () => play(NAME);
 </script>

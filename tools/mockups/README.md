@@ -22,3 +22,15 @@ node record.js <outDir> first-week       # or just one
 
 Videos: `full-tour`, `first-week`, `map-and-routes`, `tracks-and-meets`, `race-day`, `record`.
 Edit the `SEG` and `VIDEOS` tables in `video.html` to change what each one shows.
+
+## Transparent phone PNGs (for pasting into slides)
+
+`node render-png.js <outDir>` renders `phone.html` with a transparent background at 3x:
+16 single phones (`single-phones/`) and 6 two- or three-phone groups (`phone-groups/`), from the
+screens in `raw/` (run `capture.js` first).
+
+## Title-slide loop
+
+`node record.js <outDir> title-loop` records a ~49 s video with the title and team fixed on the
+left while the phone moves through the app. It resets and returns to the home screen at the
+end, so the last frame matches the first and it loops without a jump.

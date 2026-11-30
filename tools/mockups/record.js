@@ -6,7 +6,7 @@ const ffmpeg = require('ffmpeg-static');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 
-const ALL = ['full-tour', 'first-week', 'map-and-routes', 'tracks-and-meets', 'race-day', 'record'];
+const ALL = ['full-tour', 'first-week', 'map-and-routes', 'tracks-and-meets', 'race-day', 'record', 'title-loop'];
 const SCALE = +(process.env.SCALE || 2); // render at 2x, then downscale for crisp text
 
 (async () => {
