@@ -410,6 +410,7 @@ button.fact:hover { background: #18181b; }
 .hs-row .seed { color: var(--muted); font-variant-numeric: tabular-nums; }
 .hs-row.you { background: var(--orange-soft); }
 .hs-row.you .nm { color: var(--orange-hi); font-weight: 700; }
+.hs-row .you-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--orange); vertical-align: 1px; }
 
 .cta-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 46; padding: 14px 16px 30px; background: linear-gradient(to top, #000 70%, rgba(0, 0, 0, 0)); }
 .cta-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }

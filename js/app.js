@@ -950,14 +950,16 @@ function heatSheet(m, evName) {
   const e = m.events.find(x => x.name === evName);
   const h = heatFor(m, evName);
   if (!e || !h) return '';
-  const names = ['Alex Moreno', 'Jamie Chen', 'Riley Brooks', 'Noah Kim', 'Sam Ortega', 'Taylor Nguyen', 'Chris Ali', 'Jess Park'];
+  // The same field every time, in this order; the last runner is you (Ian Son on the demo account)
+  const field = ['Lavender Hwang', 'Harshil Dalal', 'Rohan Agarwal', 'Mudit Mahajan', 'Charlotte Hong', 'Vivian Ho', 'Emmy Redden', 'Justin Liu'];
   const heat = e.heats.find(x => x[0] === h.name);
-  const lo = heat[2], hi = Math.min(heat[3], lo + 80);
-  const rows = names.map((n, i) => ({ n, t: lo + Math.round((hi - lo) * (i + 0.5) / names.length) }));
-  rows.push({ n: ME.name, t: ME.predict.Mile, you: true });
-  rows.sort((a, b) => a.t - b.t);
-  const pos = rows.findIndex(r => r.you) + 1;
-  return `<div class="heat-sheet"><div class="hs-head"><span>${esc(evName)} · ${h.name} · ${fmtShort(eventTime(m, e))}</span><span class="muted">Seed ${pos} of ${rows.length}</span></div>${rows.map((r, i) => `<div class="hs-row ${r.you ? 'you' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.you ? 'You' : r.n)}</span><span class="seed">${fmtPace(r.t)}</span></div>`).join('')}</div>`;
+  const you = ME.predict.Mile, lo = heat[2];
+  // seed times rise toward yours so the order above always holds
+  const step = Math.max(3, Math.min(9, (you - 3 - lo) / (field.length - 1)));
+  const rows = field.map((n, i) => ({ n, t: Math.round(you - 3 - (field.length - 1 - i) * step) }));
+  rows.push({ n: ME.isDemo ? 'Ian Son' : ME.name, t: you, you: true });
+  const pos = rows.length;
+  return `<div class="heat-sheet"><div class="hs-head"><span>${esc(evName)} · ${h.name} · ${fmtShort(eventTime(m, e))}</span><span class="muted">Seed ${pos} of ${rows.length}</span></div>${rows.map((r, i) => `<div class="hs-row ${r.you ? 'you' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.n)}${r.you ? ' <span class="you-tag">You</span>' : ''}</span><span class="seed">${fmtPace(r.t)}</span></div>`).join('')}</div>`;
 }
 
 function ticketPage(m, fresh) {
