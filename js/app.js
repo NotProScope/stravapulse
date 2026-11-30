@@ -873,7 +873,9 @@ function pushPage(html, cta = '') {
   $('#stack').appendChild(wrap);
   U.stack.push(wrap);
   const page = $('.page', wrap), nt = $('.nav-title', wrap);
-  if (nt) page.addEventListener('scroll', () => { nt.style.opacity = page.scrollTop > 120 ? 1 : 0; });
+  const nav = $('.page-nav', wrap);
+  // once the title shows, the bar goes frosted so the page text doesn't run underneath it
+  if (nt) page.addEventListener('scroll', () => { nt.style.opacity = page.scrollTop > 120 ? 1 : 0; if (nav) nav.classList.toggle('scrolled', page.scrollTop > 24); }, { passive: true });
   return wrap;
 }
 function popPage() {

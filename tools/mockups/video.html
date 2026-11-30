@@ -1,0 +1,175 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Pulse video scene</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body { font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #f5f5f6; background: #09090a; position: relative; -webkit-font-smoothing: antialiased; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(1100px 760px at 74% 46%, rgba(252, 82, 0, .20), transparent 62%),
+      radial-gradient(700px 520px at 12% 92%, rgba(252, 82, 0, .08), transparent 70%); }
+  .grid { position: absolute; inset: 0; opacity: .5;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 64px 64px; mask-image: radial-gradient(900px 700px at 70% 50%, #000, transparent 75%); }
+
+  /* iPhone with the live app inside */
+  .phone { position: absolute; left: 1215px; top: 98px; width: 430px; height: 884px; border-radius: 74px; padding: 14px;
+      background: linear-gradient(145deg, #6d6d72 0%, #2b2b2f 18%, #1a1a1c 50%, #3a3a3f 82%, #8a8a90 100%);
+      box-shadow: 0 0 0 1.5px #0c0c0d, inset 0 0 0 1.5px rgba(255,255,255,.22), inset 0 0 6px rgba(0,0,0,.8), 0 60px 120px rgba(0,0,0,.65), 0 24px 48px rgba(0,0,0,.45); }
+  .phone::before, .phone::after { content: ''; position: absolute; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #3c3c40, #6b6b70); }
+  .phone::before { left: -5px; top: 190px; height: 64px; box-shadow: 0 92px 0 #4a4a4f, 0 182px 0 #4a4a4f; }
+  .phone::after { right: -5px; top: 262px; height: 110px; background: linear-gradient(270deg, #3c3c40, #6b6b70); }
+  .screen { position: relative; width: 402px; height: 856px; border-radius: 60px; overflow: hidden; background: #000; }
+  .screen iframe { position: absolute; inset: 0; width: 402px; height: 856px; border: 0; display: block; }
+  .screen .island { position: absolute; z-index: 4; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; pointer-events: none; }
+  .screen .glare { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(118deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 32%, transparent 33%); }
+  .tap { position: absolute; z-index: 6; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(255,255,255,.55) 0 28%, rgba(255,255,255,.18) 30% 60%, transparent 62%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.55); animation: tap .55s ease-out forwards; }
+  @keyframes tap { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+
+  /* copy */
+  .copy { position: absolute; left: 140px; top: 300px; width: 820px; } /* fixed top so titles don't jump between chapters */
+  .eyebrow { display: flex; align-items: center; gap: 14px; color: #fc5200; font-size: 22px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+  .eyebrow i { width: 12px; height: 12px; border-radius: 50%; background: #fc5200; box-shadow: 0 0 0 6px rgba(252,82,0,.18); }
+  h1 { font-size: 88px; line-height: .98; letter-spacing: -.045em; font-weight: 900; margin: 26px 0 26px; }
+  .sub { font-size: 30px; line-height: 1.4; color: #a8a8b0; font-weight: 500; margin: 0; max-width: 700px; }
+  .swap { transition: opacity .35s ease, transform .35s ease; }
+  .swap.out { opacity: 0; transform: translateY(10px); }
+  .chapters { position: absolute; left: 140px; bottom: 120px; display: flex; gap: 10px; }
+  .chapters span { padding: 9px 16px; border-radius: 99px; font-size: 17px; font-weight: 600; color: #8b8b94; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); transition: all .35s ease; }
+  .chapters span.on { color: #fff; background: #fc5200; border-color: transparent; }
+  .chapters span.done { color: #d4d4d8; }
+  .foot { position: absolute; left: 140px; right: 140px; bottom: 48px; display: flex; justify-content: space-between; font-size: 17px; color: #6f6f78; font-weight: 500; }
+  .foot b { color: #c9c9cf; font-weight: 700; }
+
+  /* end card */
+  .end { position: absolute; inset: 0; z-index: 20; display: grid; place-content: center; text-align: center; background: rgba(9,9,10,.92); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+  .end.on { opacity: 1; }
+  .end .eyebrow { justify-content: center; }
+  .end h1 { font-size: 120px; margin: 22px 0 14px; }
+  .end p { font-size: 30px; color: #a8a8b0; margin: 0; }
+  .end small { display: block; margin-top: 40px; font-size: 17px; color: #6f6f78; }
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="copy">
+  <div class="swap" id="capBox">
+    <div class="eyebrow"><i></i><span id="eyebrow"></span></div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+  </div>
+</div>
+<div class="chapters" id="chapters"></div>
+<div class="phone"><div class="screen" id="screen"><iframe id="app" title="Strava Pulse"></iframe><div class="island"></div><div class="glare"></div></div></div>
+<div class="foot"><span><b>Strava Pulse</b> · Group 3 · Product Space Fellows Case Comp</span><span>Student concept. Not affiliated with or endorsed by Strava. Sample data.</span></div>
+<div class="end" id="end"><div class="eyebrow"><i></i><span>Group 3</span></div><h1>Strava Pulse</h1><p>A map of meets, open tracks and club runs near you</p><small>Student concept for the Product Space case competition. Not affiliated with or endorsed by Strava. Sample data.</small></div>
+
+<script>
+/* ---------- timelines ---------- */
+const CAP = {
+  home:    ['Daily card', 'Tonight, near you.', 'Pulse opens with tonight’s runs, open tracks and the friends who are going.'],
+  start:   ['Personalize', 'Two taps to make it yours.', 'Ex-track, casual or just starting. Your pace comes from your recent runs.'],
+  week:    ['Your first week', 'A week of runs, picked for your pace.', 'A club run, a track workout and a meet, with who’s going. Add all three in one tap.'],
+  map:     ['The map', 'Every street, lit by where runners go.', 'Pick a day, set the pace you want, and see what fits.'],
+  route:   ['Routes', 'Tap a route. See the real run.', 'Popular routes draw in on the map, with a ghost runner at your pace.'],
+  me:      ['Near you', 'Your neighborhood in one tap.', 'Tap your blue dot to see what’s within a mile.'],
+  track:   ['Tracks', 'Know it’s open before you go.', 'Open status from athletes’ GPS, lanes in use, workouts to join and the busy hours.'],
+  meet:    ['Meets', 'Know your heat before you race.', 'Strava predicts your time from your 5K and seeds you with runners your speed.'],
+  result:  ['After the race', 'An official result, on your activity.', 'Follow the runners from your heat and get seeded into the next meet.'],
+  org:     ['For organizers', 'See who found your meet.', 'Registrations, first-time racers and balanced heats, plus featured listings.'],
+  record:  ['Record', 'Record works for real.', 'Real GPS on your phone, with splits and pace. Indoors, a run plays back on a real route.'],
+};
+// ops: ['cap', key, chapter] ['go','i.s'] ['wait',ms] ['tap',selector] ['scroll',where,px,ms] ['js', fn] ['end']
+const SEG = {
+  home:   [['cap','home','Tonight'], ['go','0.0'], ['wait',1400], ['scroll','home',560,2400], ['wait',500], ['scroll','home',-560,1300], ['wait',300], ['tap','.pc-actions .btn']],
+  start:  [['cap','start','Personalize'], ['go','0.1'], ['wait',2200], ['tap','#modal .choice']],
+  week:   [['cap','week','First week'], ['go','1.0'], ['wait',2600], ['tap','[data-action="week-add"]'], ['go','1.1'], ['wait',2600]],
+  map:    [['cap','map','The map'], ['go','2.0'], ['wait',2200], ['tap','#mapChips .chip.lens'], ['go','2.1'], ['wait',2400]],
+  route:  [['cap','route','Routes'], ['go','2.2'], ['wait',4200]],
+  me:     [['cap','me','Near you'], ['go','x.1'], ['wait',1200], ['tap','.me-hit'], ['wait',2600]],
+  track:  [['cap','track','Tracks'], ['go','3.0'], ['wait',1800], ['scroll','page',980,4200], ['wait',900]],
+  meet:   [['cap','meet','Meets'], ['go','4.0'], ['wait',1600], ['scroll','page',420,1900], ['wait',500], ['tap','[data-action="ticket"]'], ['js', W => W.eval("ticketPage(byId('m1'), false)")], ['wait',2600]],
+  result: [['cap','result','Result'], ['go','5.0'], ['wait',1800], ['scroll','page',520,2400], ['wait',1200]],
+  org:    [['cap','org','Organizers'], ['go','6.0'], ['wait',1600], ['scroll','page',460,2200], ['wait',1200]],
+  record: [['cap','record','Record'], ['go','x.0'], ['wait',5200]],
+};
+const VIDEOS = {
+  'full-tour':      { segs: ['home','start','week','map','route','track','meet','result','org'], end: true },
+  'first-week':     { segs: ['home','start','week'], end: true },
+  'map-and-routes': { segs: ['map','route','me'], end: true },
+  'tracks-and-meets': { segs: ['track','meet'], end: true },
+  'race-day':       { segs: ['meet','result','org'], end: true },
+  'record':         { segs: ['record'], end: true },
+};
+
+/* ---------- player ---------- */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const frame = $('#app');
+const W = () => frame.contentWindow;
+const D = () => frame.contentDocument;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+function setCap(key) {
+  const [e, t, s] = CAP[key];
+  const box = $('#capBox');
+  box.classList.add('out');
+  return sleep(330).then(() => { $('#eyebrow').textContent = e; $('#title').textContent = t; $('#sub').textContent = s; box.classList.remove('out'); });
+}
+function setChapter(names, cur) {
+  $('#chapters').innerHTML = names.map((n, i) => `<span class="${i === cur ? 'on' : i < cur ? 'done' : ''}">${n}</span>`).join('');
+}
+function scroller(where) {
+  const w = W(), d = D();
+  if (where === 'page') { const U = w.eval('U'); const top = U.stack[U.stack.length - 1]; return top && top.querySelector('.page'); }
+  return d.querySelector('#screen-' + where);
+}
+async function smoothScroll(where, px, ms) {
+  const el = scroller(where); if (!el) return;
+  const from = el.scrollTop, to = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, from + px));
+  const t0 = performance.now();
+  await new Promise(done => { const step = now => { const k = Math.min(1, (now - t0) / ms); el.scrollTop = from + (to - from) * ease(k); k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
+}
+async function tap(sel) {
+  const el = D().querySelector(sel); if (!el) return;
+  const r = el.getBoundingClientRect();
+  const t = document.createElement('div'); t.className = 'tap';
+  t.style.left = (r.left + r.width / 2) + 'px'; t.style.top = (r.top + r.height / 2) + 'px';
+  $('#screen').appendChild(t); setTimeout(() => t.remove(), 700);
+  await sleep(380);
+}
+function go(id) {
+  const [a, b] = id.split('.'); const w = W();
+  // the app's top-level consts aren't on window, so read them through eval in the app's frame
+  const sc = a === 'x' ? w.eval('TOUR_EXTRAS')[+b] : w.eval('TOUR')[+a].screens[+b];
+  sc.go();
+}
+async function play(name) {
+  const v = VIDEOS[name];
+  const names = v.segs.map(s => SEG[s][0][2]);
+  for (let i = 0; i < v.segs.length; i++) {
+    for (const op of SEG[v.segs[i]]) {
+      if (op[0] === 'cap') { setChapter(names, i); await setCap(op[1]); }
+      else if (op[0] === 'go') { go(op[1]); await sleep(120); }
+      else if (op[0] === 'wait') await sleep(op[1]);
+      else if (op[0] === 'tap') await tap(op[1]);
+      else if (op[0] === 'scroll') await smoothScroll(op[1], op[2], op[3]);
+      else if (op[0] === 'js') { op[1](W()); await sleep(120); }
+    }
+  }
+  if (v.end) { $('#end').classList.add('on'); await sleep(2600); }
+  window.__done = true;
+}
+
+// load the app in screenshot mode on the first screen of this video, then wait for "go"
+const NAME = new URLSearchParams(location.search).get('v') || 'full-tour';
+const first = SEG[VIDEOS[NAME].segs[0]].find(o => o[0] === 'go')[1];
+frame.src = `/index.html?time=18:20&shot=${first}&k=${Date.now()}#home`;
+setChapter(VIDEOS[NAME].segs.map(s => SEG[s][0][2]), 0);
+{ const c = CAP[SEG[VIDEOS[NAME].segs[0]][0][1]]; $('#eyebrow').textContent = c[0]; $('#title').textContent = c[1]; $('#sub').textContent = c[2]; }
+window.__ready = () => !!(D() && D().documentElement.dataset.shotReady === '1');
+window.__play = () => play(NAME);
+</script>
+</body></html>
