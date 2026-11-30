@@ -325,7 +325,6 @@ function renderTour() {
   const on = extra ? sec.points.map((_, j) => j) : sc.on;
   right.innerHTML = `<div class="n-eyebrow">${esc(sec.eyebrow)}</div><h2 class="n-title">${esc(sec.title)}</h2>
     <ol class="n-points">${sec.points.map(([t, d], j) => `<li class="${on.includes(j) ? 'on' : ''}"><span class="n-num">${j + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('')}</ol>
-    <div class="n-say"><small>Say</small>${esc(sc.say)}</div>
     <div class="n-pos">${extra ? 'Extra' : `Screen ${k + 1} of ${TOUR_FLAT.length} · about ${sc.t}s here`}${!extra && k < TOUR_FLAT.length - 1 ? ` · next: ${esc(TOUR[TOUR_FLAT[k + 1][0]].screens[TOUR_FLAT[k + 1][1]].label)}` : ''}</div>`;
 }
 
