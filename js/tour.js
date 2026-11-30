@@ -336,7 +336,17 @@ const TOUR_ACTIONS = {
   'intro-show': () => showIntro(true),
 };
 
+function initShot() {
+  // ?shot=2.1 opens section 3, screen b; ?shot=x.0 opens the first extra. No panels, no outline.
+  const [a, b] = SHOT.split('.');
+  const sc = a === 'x' ? TOUR_EXTRAS[+b] : TOUR[+a] && TOUR[+a].screens[+b || 0];
+  if (!sc) return;
+  resetDemo();
+  setTimeout(() => { sc.go(); document.documentElement.dataset.shotReady = '1'; }, 300);
+}
+
 function initTour() {
+  if (typeof SHOT !== 'undefined' && SHOT) return initShot();
   if (!$('#tourSteps')) return;
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;

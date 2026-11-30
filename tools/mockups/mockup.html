@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body { font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #f5f5f6; background: #09090a; position: relative; -webkit-font-smoothing: antialiased; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(1100px 760px at 76% 46%, rgba(252, 82, 0, .20), transparent 62%),
+      radial-gradient(700px 520px at 12% 92%, rgba(252, 82, 0, .08), transparent 70%),
+      radial-gradient(1200px 900px at 50% 120%, rgba(255, 255, 255, .03), transparent 70%); }
+  .grid { position: absolute; inset: 0; opacity: .5;
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 64px 64px; mask-image: radial-gradient(900px 700px at 70% 50%, #000, transparent 75%); }
+
+  /* ---------- iPhone ---------- */
+  .phone { position: absolute; width: 430px; height: 884px; border-radius: 74px; padding: 14px;
+      background: linear-gradient(145deg, #6d6d72 0%, #2b2b2f 18%, #1a1a1c 50%, #3a3a3f 82%, #8a8a90 100%);
+      box-shadow: 0 0 0 1.5px #0c0c0d, inset 0 0 0 1.5px rgba(255,255,255,.22), inset 0 0 6px rgba(0,0,0,.8),
+                  0 60px 120px rgba(0,0,0,.65), 0 24px 48px rgba(0,0,0,.45); }
+  .phone::before, .phone::after { content: ''; position: absolute; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #3c3c40, #6b6b70); }
+  .phone::before { left: -5px; top: 190px; height: 64px; box-shadow: 0 92px 0 #4a4a4f, 0 182px 0 #4a4a4f; } /* action + volume */
+  .phone::after { right: -5px; top: 262px; height: 110px; background: linear-gradient(270deg, #3c3c40, #6b6b70); } /* side button */
+  .phone .screen { position: relative; width: 402px; height: 856px; border-radius: 60px; overflow: hidden; background: #000; box-shadow: 0 0 0 2px #000; }
+  .phone .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .phone .screen::before { content: ''; position: absolute; z-index: 2; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; } /* dynamic island */
+  .phone .screen::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 60px;
+      background: linear-gradient(118deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 32%, transparent 33%); } /* glass glare */
+  .spill { position: absolute; width: 560px; height: 900px; filter: blur(90px) saturate(1.4); opacity: .38; border-radius: 120px; }
+  .spill img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- copy ---------- */
+  .copy { position: absolute; left: 140px; top: 50%; transform: translateY(-50%); width: 760px; }
+  .eyebrow { display: flex; align-items: center; gap: 14px; color: #fc5200; font-size: 22px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+  .eyebrow i { width: 12px; height: 12px; border-radius: 50%; background: #fc5200; box-shadow: 0 0 0 6px rgba(252,82,0,.18); }
+  h1 { font-size: 92px; line-height: .98; letter-spacing: -.045em; font-weight: 900; margin: 26px 0 26px; text-wrap: balance; }
+  .sub { font-size: 30px; line-height: 1.4; color: #a8a8b0; font-weight: 500; margin: 0; max-width: 680px; text-wrap: pretty; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 38px; }
+  .chips span { padding: 11px 20px; border-radius: 99px; font-size: 20px; font-weight: 600; color: #e7e7ea; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); }
+  .foot { position: absolute; left: 140px; right: 140px; bottom: 48px; display: flex; justify-content: space-between; font-size: 17px; color: #6f6f78; font-weight: 500; }
+  .foot b { color: #c9c9cf; font-weight: 700; }
+
+  /* hero layout: copy on top, three phones */
+  body.hero .copy { left: 0; right: 0; top: 92px; transform: none; width: auto; text-align: center; }
+  body.hero .eyebrow { justify-content: center; }
+  body.hero h1 { font-size: 84px; margin: 22px auto 18px; max-width: 1400px; }
+  body.hero .sub { margin: 0 auto; max-width: 1000px; font-size: 28px; }
+  body.hero .foot { top: 40px; bottom: auto; }
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div id="stage"></div>
+<div class="copy"><div class="eyebrow"><i></i><span id="eyebrow"></span></div><h1 id="title"></h1><p class="sub" id="sub"></p><div class="chips" id="chips"></div></div>
+<div class="foot"><span><b>Strava Pulse</b> · Group 3 · Product Space Fellows Case Comp</span><span>Student concept. Not affiliated with or endorsed by Strava. Sample data.</span></div>
+<script>
+  const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  const raw = n => `raw/${n}.png`;
+  document.getElementById('eyebrow').textContent = cfg.eyebrow;
+  document.getElementById('title').textContent = cfg.title;
+  document.getElementById('sub').textContent = cfg.sub;
+  document.getElementById('chips').innerHTML = (cfg.chips || []).map(c => `<span>${c}</span>`).join('');
+  if (cfg.layout === 'hero') document.body.classList.add('hero');
+  // phones: [img, x, y, scale, rotateDeg, z]
+  const stage = document.getElementById('stage');
+  const spill = cfg.phones[0];
+  stage.innerHTML = `<div class="spill" style="left:${spill[1] - 60}px;top:${spill[2] - 10}px"><img src="${raw(spill[0])}"></div>` +
+    cfg.phones.map(([img, x, y, s = 1, r = 0, z = 1]) =>
+      `<div class="phone" style="left:${x}px;top:${y}px;transform:rotate(${r}deg) scale(${s});transform-origin:50% 50%;z-index:${z}"><div class="screen"><img src="${raw(img)}"></div></div>`).join('');
+</script>
+</body></html>

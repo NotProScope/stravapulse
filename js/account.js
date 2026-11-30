@@ -16,6 +16,13 @@ const ACCT_HOMES = {
   culver: { label: 'Culver City',            school: '',     lat: 34.0211, lng: -118.3965 },
 };
 
+// Screenshot mode (?shot=section.screen): a clean phone screen on the demo runner, for mockups
+const SHOT = new URLSearchParams(location.search).get('shot');
+if (SHOT) {
+  document.documentElement.classList.add('shot');
+  try { if (!localStorage.getItem('pulse-current')) localStorage.setItem('pulse-current', 'demo'); } catch (e) { /* ignore */ }
+}
+
 const ACCT = (() => {
   let list = [], cur = null;
   try {

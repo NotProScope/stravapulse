@@ -784,3 +784,8 @@ button.fact:hover { background: #18181b; }
 .outro-steps { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 860px; }
 .outro-steps li { padding: 16px 18px; border-radius: 16px; background: rgba(18, 18, 20, .8); border: 1px solid var(--line); font-size: 16px; font-weight: 600; line-height: 1.4; }
 .outro-steps small { display: block; color: var(--orange); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
+
+/* screenshot mode: keep the iPhone status bar and spacing even at phone width */
+html.shot .statusbar { display: flex !important; }
+html.shot .home-head { padding-top: 54px !important; }
+html.shot .tour-spot { outline: none !important; animation: none !important; }
