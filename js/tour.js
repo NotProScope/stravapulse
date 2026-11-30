@@ -229,7 +229,7 @@ function tourGo(i, s, start = false) {
     location.reload();
     return;
   }
-  if (start) { showIntro(false); resetDemo(); $('#toast').classList.remove('show'); ssSet(TOUR_T0, String(Date.now())); }
+  if (start) { showIntro(false); showOutro(false); ssSet(TOUR_END, null); resetDemo(); $('#toast').classList.remove('show'); ssSet(TOUR_T0, String(Date.now())); }
   tourAt = [i, s];
   const sc = i === 'x' ? TOUR_EXTRAS[s] : TOUR[i].screens[s];
   sc.go();
@@ -240,12 +240,30 @@ function tourStep(d) {
   if (!ssGet(TOUR_T0)) return tourGo(0, 0, true);
   const k = tourAt && tourAt[0] !== 'x' ? TOUR_FLAT.findIndex(([a, b]) => a === tourAt[0] && b === tourAt[1]) : -1;
   if (k === 0 && d < 0) return showIntro(true); // back from the first screen: the title slide
+  if (k === TOUR_FLAT.length - 1 && d > 0) return showOutro(true); // Done: the closing slide
   const n = Math.max(0, Math.min(TOUR_FLAT.length - 1, k + d));
   if (n !== k) tourGo(...TOUR_FLAT[n]);
 }
 
 /* ---- title slide ---- */
 const introOn = () => { const el = $('#intro'); return !!el && !el.hidden; };
+const outroOn = () => { const el = $('#outro'); return !!el && !el.hidden; };
+const TOUR_END = 'pulse-tour-end';
+// Done on the last screen: the closing slide, with the timer stopped at the demo's length
+function showOutro(on) {
+  const el = $('#outro'); if (!el) return;
+  if (on) {
+    const t0 = +ssGet(TOUR_T0);
+    if (t0 && !ssGet(TOUR_END)) ssSet(TOUR_END, String(Date.now()));
+    const end = +ssGet(TOUR_END);
+    $('#outroTime').textContent = `${t0 && end ? `Live demo: ${mmss((end - t0) / 1000)} · ` : ''}Student concept for the Product Space case competition. Not affiliated with or endorsed by Strava. Demo uses sample data.`;
+    el.classList.remove('out'); el.hidden = false;
+    if (typeof drawHomeHeat === 'function') drawHomeHeat([...MEETS, ...CLUBS].filter(x => x.lat), $('#outroHeat'), true);
+  } else if (!el.hidden) {
+    el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 340);
+  }
+  renderTour();
+}
 function showIntro(on) {
   const el = $('#intro'); if (!el) return;
   if (on) {
@@ -260,7 +278,9 @@ function showIntro(on) {
 function tourTimerHtml() {
   const t0 = +ssGet(TOUR_T0);
   if (!t0) return '';
-  const el = (Date.now() - t0) / 1000;
+  const end = +ssGet(TOUR_END);
+  const el = ((end || Date.now()) - t0) / 1000;
+  if (end) return `<span class="tt-time">${mmss(el)}</span><span class="tt-of">of ${mmss(TOUR_TOTAL)}</span><span class="tt-ok">done</span>`;
   const k = tourAt && tourAt[0] !== 'x' ? TOUR_FLAT.findIndex(([a, b]) => a === tourAt[0] && b === tourAt[1]) : -1;
   let plan = 0; for (let j = 0; j < k; j++) { const [a, b] = TOUR_FLAT[j]; plan += TOUR[a].screens[b].t; }
   const diff = k >= 0 ? el - plan : 0, over = el > TOUR_TOTAL;
@@ -310,7 +330,8 @@ const TOUR_ACTIONS = {
   'tour-start': () => tourGo(0, 0, true),
   'tour-next': () => tourStep(1),
   'tour-prev': () => tourStep(-1),
-  'intro-start': () => { showIntro(false); tourGo(0, 0, true); },
+  'intro-start': () => { showIntro(false); showOutro(false); tourGo(0, 0, true); },
+  'outro-close': () => { showOutro(false); ssSet(TOUR_END, null); renderTour(); },
   'intro-close': () => showIntro(false),
   'intro-show': () => showIntro(true),
 };
@@ -320,6 +341,11 @@ function initTour() {
   document.addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
     if (e.metaKey || e.ctrlKey || e.altKey || window.innerWidth < 1080) return;
+    if (outroOn()) {
+      if (['Escape', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); TOUR_ACTIONS['outro-close'](); }
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) e.preventDefault(); // the end: nothing further
+      return;
+    }
     if (introOn()) {
       if (['ArrowRight', 'PageDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); TOUR_ACTIONS['intro-start'](); }
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); showIntro(false); }
@@ -335,7 +361,7 @@ function initTour() {
   let resume = null;
   try { resume = JSON.parse(ssGet(TOUR_KEY) || 'null'); } catch (e) { /* ignore */ }
   ssSet(TOUR_KEY, null);
-  if (resume && resume.start) { resetDemo(); ssSet(TOUR_T0, String(Date.now())); }
+  if (resume && resume.start) { resetDemo(); ssSet(TOUR_END, null); ssSet(TOUR_T0, String(Date.now())); }
   renderTour();
   // laptops open on the title slide until the demo starts
   if (window.innerWidth >= 1080 && !ssGet(TOUR_T0) && !(resume && resume.at)) showIntro(true);

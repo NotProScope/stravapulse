@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=tour8">
+  <link rel="stylesheet" href="css/styles.css?v=tour9">
 </head>
 <body>
   <div class="stage">
@@ -89,14 +89,35 @@
     </div>
   </section>
 
+  <!-- Closing slide: shown by Done on the last demo screen -->
+  <section class="intro outro" id="outro" hidden aria-label="Closing slide">
+    <canvas id="outroHeat" width="1200" height="675" aria-hidden="true"></canvas>
+    <div class="intro-body">
+      <div class="intro-eyebrow"><span class="live-dot"></span> The ask</div>
+      <h1 class="intro-title">Questions?</h1>
+      <p class="intro-lead">Next step: a UCLA pilot at fall move-in</p>
+      <ol class="outro-steps">
+        <li><small>Measure</small>Time to first group run; 90-day retention</li>
+        <li><small>Build next</small>Carpools, recaps, relay matching</li>
+        <li><small>Then</small>More campuses and cities</li>
+      </ol>
+      <ul class="intro-team"><li>Vivian Ho</li><li>Ian Son</li><li>Emmy Redden</li><li>Justin Liu</li></ul>
+      <div class="intro-actions">
+        <button class="btn ghost" data-action="outro-close">Back to the demo <kbd>Esc</kbd></button>
+        <button class="btn ghost" data-action="intro-start">Restart the demo</button>
+      </div>
+      <p class="intro-foot" id="outroTime">Student concept for the Product Space case competition. Not affiliated with or endorsed by Strava. Demo uses sample data.</p>
+    </div>
+  </section>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/streets.js?v=tour8"></script>
-  <script src="js/routes.js?v=tour8"></script>
-  <script src="js/data.js?v=tour8"></script>
-  <script src="js/photos.js?v=tour8"></script>
-  <script src="js/account.js?v=tour8"></script>
-  <script src="js/record.js?v=tour8"></script>
-  <script src="js/app.js?v=tour8"></script>
-  <script src="js/tour.js?v=tour8"></script>
+  <script src="js/streets.js?v=tour9"></script>
+  <script src="js/routes.js?v=tour9"></script>
+  <script src="js/data.js?v=tour9"></script>
+  <script src="js/photos.js?v=tour9"></script>
+  <script src="js/account.js?v=tour9"></script>
+  <script src="js/record.js?v=tour9"></script>
+  <script src="js/app.js?v=tour9"></script>
+  <script src="js/tour.js?v=tour9"></script>
 </body>
 </html>
