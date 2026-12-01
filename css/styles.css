@@ -411,6 +411,28 @@ button.fact:hover { background: #18181b; }
 .hs-row.you { background: var(--orange-soft); }
 .hs-row.you .nm { color: var(--orange-hi); font-weight: 700; }
 .hs-row .you-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--orange); vertical-align: 1px; }
+.hs-row button.nm { justify-self: start; text-align: left; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 3px; cursor: pointer; }
+.hs-row button.nm:hover, .hs-row button.nm:focus-visible { text-decoration-color: currentColor; }
+.hs-row.you button.nm { text-decoration-color: rgba(252, 82, 0, .45); }
+
+/* athlete race history (sample Athletic.net profile) */
+.ath-head { display: flex; align-items: center; gap: 14px; padding: 4px 16px 0; }
+.ath-head h2 { font-size: var(--fs-title); margin: 0 0 3px; letter-spacing: -.02em; }
+.ath-head .muted { font-size: 13px; }
+.ath-src { display: flex; align-items: center; gap: 12px; background: var(--s1); border-radius: var(--r-md); padding: 12px 14px; }
+.ath-src .wt { font-weight: 700; font-size: 14.5px; }
+.ath-src .ws { color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ath-logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; background: #1d4ed8; color: #fff; font-weight: 900; font-size: 16px; }
+.stat-grid.ath-prs { grid-template-columns: 1fr 1fr 1fr; }
+.stat-grid.ath-prs .stat .v { font-size: 20px; }
+.ath-row { align-items: center; }
+.ath-date { width: 34px; flex: none; text-align: center; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; line-height: 1.15; }
+.ath-date b { display: block; color: var(--text); font-size: 17px; }
+.ath-date small { display: block; font-size: 9.5px; font-weight: 600; color: var(--faint); }
+.ath-time { text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.ath-time b { display: block; font-size: 15px; }
+.ath-time small { color: var(--muted); font-size: 11.5px; }
+.ath-time .pr { color: var(--orange-hi); font-weight: 800; }
 
 .cta-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 46; padding: 14px 16px 30px; background: linear-gradient(to top, #000 70%, rgba(0, 0, 0, 0)); }
 .cta-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }

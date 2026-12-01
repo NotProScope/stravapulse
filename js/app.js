@@ -959,7 +959,52 @@ function heatSheet(m, evName) {
   const rows = field.map((n, i) => ({ n, t: Math.round(you - 3 - (field.length - 1 - i) * step) }));
   rows.push({ n: ME.isDemo ? 'Ian Son' : ME.name, t: you, you: true });
   const pos = rows.length;
-  return `<div class="heat-sheet"><div class="hs-head"><span>${esc(evName)} · ${h.name} · ${fmtShort(eventTime(m, e))}</span><span class="muted">Seed ${pos} of ${rows.length}</span></div>${rows.map((r, i) => `<div class="hs-row ${r.you ? 'you' : ''}"><span class="pos">${i + 1}</span><span class="nm">${esc(r.n)}${r.you ? ' <span class="you-tag">You</span>' : ''}</span><span class="seed">${fmtPace(r.t)}</span></div>`).join('')}</div>`;
+  return `<div class="heat-sheet"><div class="hs-head"><span>${esc(evName)} · ${h.name} · ${fmtShort(eventTime(m, e))}</span><span class="muted">Seed ${pos} of ${rows.length}</span></div>${rows.map((r, i) => `<div class="hs-row ${r.you ? 'you' : ''}"><span class="pos">${i + 1}</span><button class="nm" data-action="athlete" data-n="${esc(r.n)}" data-t="${r.t}"${r.you ? ' data-you="1"' : ''} aria-label="${esc(r.n)}: race history">${esc(r.n)}${r.you ? ' <span class="you-tag">You</span>' : ''}</button><span class="seed">${fmtPace(r.t)}</span></div>`).join('')}</div>`;
+}
+
+/* ---- Race history, styled as a linked Athletic.net profile. Every name, ID, time and place here is made-up sample data. ---- */
+function athleteRand(name) {
+  let h = 2166136261; for (const c of name) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const fmtTenth = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+function athleteData(name, seed, you) {
+  const r = athleteRand(name), ago = days => new Date(+NOW - days * 24 * HOUR);
+  const grad = you ? 2025 : 2021 + Math.floor(r() * 5);
+  const hsMile = you ? seed + 6 + Math.round(r() * 8) : seed - 4 - Math.round(r() * 12); // others were a bit faster in high school; your 8:04 on Friday is a PR
+  const p800 = hsMile * 0.455 + r() * 4;
+  const p5k = you ? ME.predict['5K'] : Math.round(seed * 3.42 + r() * 40);
+  const rows = [];
+  if (!you) { // recent all-comers races; you haven't raced since high school
+    rows.push({ d: ago(17 + Math.floor(r() * 5)), meet: 'Westside Mile Night', sub: 'Winter Twilight Series · Meet 1', ev: 'Mile', t: fmtPace(seed + Math.round(r() * 5) - 2), pl: `${2 + Math.floor(r() * 7)} of 11` });
+    if (r() > .35) rows.push({ d: ago(31 + Math.floor(r() * 10)), meet: 'Corsair Twilight Time Trial', sub: 'Weekly time trial', ev: '1600m', t: fmtPace(seed - 2 + Math.round(r() * 6)), pl: `${3 + Math.floor(r() * 9)} of 15` });
+    if (r() > .4) rows.push({ d: ago(52 + Math.floor(r() * 20)), meet: 'Culver Distance Night', sub: 'Culver City Running Co.', ev: '800m', t: fmtTenth(p800 + 2 + r() * 5), pl: `${2 + Math.floor(r() * 10)} of 14` });
+  }
+  const spring = new Date(grad, 3, 12 + Math.floor(r() * 14)), league = new Date(grad, 4, 2 + Math.floor(r() * 7)), xc = new Date(grad - 1, 9, 10 + Math.floor(r() * 14));
+  rows.push({ d: league, meet: 'League Finals', sub: 'High school', ev: '1600m', t: fmtPace(hsMile), pl: `${3 + Math.floor(r() * 8)} of 16`, pr: true });
+  rows.push({ d: spring, meet: 'Spring Invitational', sub: 'High school', ev: '800m', t: fmtTenth(p800), pl: `${2 + Math.floor(r() * 9)} of 18`, pr: true });
+  rows.push({ d: xc, meet: 'Cross Country Invitational', sub: 'High school', ev: '5K XC', t: fmtPace(Math.round(p5k * 1.03 + r() * 20)), pl: `${20 + Math.floor(r() * 60)} of 142` });
+  let mile = fmtPace(hsMile);
+  if (you) S.results.forEach(res => res.items.filter(i => i.event === 'Mile' || i.event === '1600m').forEach(i => { // your own race results, newest first
+    const m = byId(res.meetId);
+    rows.unshift({ d: new Date(res.date), meet: m.name, sub: m.series, ev: i.event, t: i.time, pl: `${i.place} of ${i.field}`, pr: i.pr });
+    if (i.pr) { mile = i.time; rows.forEach(x => { if (x.ev === '1600m' && x.meet === 'League Finals') x.pr = false; }); }
+  }));
+  return { id: 10000000 + Math.floor(r() * 89999999), grad, pr: { '800m': fmtTenth(p800), 'Mile': mile, '5K': fmtPace(p5k) }, rows };
+}
+function athletePage(name, seed, you) {
+  const a = athleteData(name, seed, you);
+  const ini = name.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const hue = athleteRand(name + '#')() * 360 | 0;
+  const html = `${navBar(name)}
+    <div class="ath-head">${you ? meAv('lg') : av({ name, initials: ini, hue }, 'lg', false)}
+      <div><h2>${esc(name)}</h2><div class="muted">Class of ${a.grad} · Unattached</div></div></div>
+    <div class="section" style="margin-top:14px"><div class="ath-src"><span class="ath-logo">A</span><div style="flex:1;min-width:0"><div class="wt">Linked from Athletic.net</div><div class="ws">athletic.net/athlete/${a.id}</div></div><span class="tag">Sample</span></div></div>
+    <div class="section"><h3 class="section-title">Personal records</h3><div class="stat-grid ath-prs">${Object.entries(a.pr).map(([k, v]) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div></div>
+    <div class="section"><h3 class="section-title">Results</h3><p class="section-sub">${you ? (S.results.length ? 'Your race results, synced from Strava.' : 'Your high school results. Your first race since then is Friday.') : 'Recent all-comers races and high school results.'}</p>
+      <div class="list">${a.rows.map(x => `<div class="li ath-row"><div class="ath-date">${MON[x.d.getMonth()]}<b>${x.d.getDate()}</b><small>${x.d.getFullYear()}</small></div><div class="li-main"><div class="li-t">${esc(x.meet)}</div><div class="li-s">${esc(x.ev)} · ${esc(x.sub)}</div></div><div class="ath-time"><b>${x.t}</b><small>${x.pr ? '<span class="pr">PR</span> ' : ''}${x.pl}</small></div></div>`).join('')}</div></div>
+    <div class="section"><div class="callout neutral">${ic('info', 20)}<div><b>Sample profile</b><span class="muted">Made up for this prototype. Names, IDs, times and places are not real results.</span></div></div></div>`;
+  pushPage(html);
 }
 
 function ticketPage(m, fresh) {
@@ -1626,6 +1671,7 @@ const ACTIONS = {
   register: el => registerModal(byId(el.dataset.id)),
   'confirm-register': el => confirmRegister(byId(el.dataset.id)),
   ticket: el => ticketPage(byId(el.dataset.id), false),
+  athlete: el => athletePage(el.dataset.n, +el.dataset.t, !!el.dataset.you),
   'show-on-map': el => { closeAllPages(); const m = byId(el.dataset.id); S.day = Math.max(0, Math.min(6, dayDiff(m.when))); save(); select(m.id); },
   organizer: el => organizerPage(byId(el.dataset.id)),
   rsvp: el => toggleRsvp(byId(el.dataset.id), el.dataset.when ? new Date(el.dataset.when) : nextOcc(byId(el.dataset.id))),
